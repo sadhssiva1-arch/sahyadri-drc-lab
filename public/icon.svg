@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b" />
+      <stop offset="50%" stop-color="#312e81" />
+      <stop offset="100%" stop-color="#064e3b" />
+    </linearGradient>
+    <linearGradient id="flaskGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+    <linearGradient id="liquidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#059669" stop-opacity="0.95" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Background rounded rect -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+
+  <!-- Subtle inner border -->
+  <rect x="12" y="12" width="488" height="488" rx="100" fill="none" stroke="rgba(255, 255, 255, 0.15)" stroke-width="6" />
+
+  <!-- Stylized Rubber Leaf Accent -->
+  <path d="M380 120 C320 120 270 170 260 230 C320 230 380 180 380 120 Z" fill="#34d399" opacity="0.6" filter="url(#glow)" />
+  <path d="M380 120 Q310 180 260 230" stroke="#a7f3d0" stroke-width="5" stroke-linecap="round" fill="none" />
+
+  <!-- Laboratory Flask Body -->
+  <g transform="translate(256, 270)">
+    <!-- Flask Outline & Base -->
+    <path d="M -32 -130 L 32 -130 L 32 -80 L 110 80 C 130 120 100 150 50 150 L -50 150 C -100 150 -130 120 -110 80 L -32 -80 Z" 
+          fill="rgba(255, 255, 255, 0.08)" 
+          stroke="url(#flaskGrad)" 
+          stroke-width="18" 
+          stroke-linejoin="round" 
+          stroke-linecap="round" />
+
+    <!-- Flask Neck Lip -->
+    <path d="M -46 -130 L 46 -130" stroke="#93c5fd" stroke-width="16" stroke-linecap="round" />
+
+    <!-- Liquid inside flask -->
+    <path d="M -75 25 Q 0 45 75 25 L 94 75 C 105 105 85 130 45 130 L -45 130 C -85 130 -105 105 -94 75 Z" 
+          fill="url(#liquidGrad)" />
+
+    <!-- Latex Droplet -->
+    <circle cx="-35" cy="80" r="14" fill="#ffffff" opacity="0.8" />
+    <circle cx="20" cy="95" r="9" fill="#ffffff" opacity="0.7" />
+    <circle cx="45" cy="65" r="6" fill="#ffffff" opacity="0.6" />
+
+    <!-- Measurement tick marks -->
+    <line x1="-15" y1="-20" x2="5" y2="-20" stroke="rgba(255,255,255,0.5)" stroke-width="6" stroke-linecap="round" />
+    <line x1="-25" y1="20" x2="0" y2="20" stroke="rgba(255,255,255,0.5)" stroke-width="6" stroke-linecap="round" />
+  </g>
+
+  <!-- DRC Text Badge -->
+  <g transform="translate(256, 435)">
+    <rect x="-95" y="-28" width="190" height="56" rx="28" fill="#1e1b4b" stroke="#6366f1" stroke-width="4" />
+    <text x="0" y="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="28" fill="#a5b4fc" text-anchor="middle" letter-spacing="4">SAHYADRI</text>
+  </g>
+</svg>
