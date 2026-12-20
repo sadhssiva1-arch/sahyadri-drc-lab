@@ -1,0 +1,13 @@
+/* Base application styling */
+:root {
+  color-scheme: light;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+table th,
+table td {
+  font-variant-numeric: tabular-nums;
+}

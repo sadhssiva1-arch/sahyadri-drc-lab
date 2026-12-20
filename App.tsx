@@ -20,6 +20,9 @@ const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'registry' | 'lab' | 'reports' | 'customer_report' | 'users' | 'database'>('dashboard');
 
   useEffect(() => {
+    // Proactively pull users and data from Google Sheets cloud so new mobile devices have all accounts
+    db.syncWithSpreadsheet().catch(() => {});
+
     const saved = localStorage.getItem('nexus_session');
     if (saved) {
       try {

@@ -33,6 +33,7 @@ export interface User {
   allowedTabs?: string[];
   allowedColumns?: string[];
   createdAt: number;
+  updatedAt?: number;
 }
 
 export interface SystemTabPermission {
