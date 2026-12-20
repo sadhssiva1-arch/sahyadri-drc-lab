@@ -583,6 +583,132 @@ async function startServer() {
     });
   });
 
+  // WhatsApp Business Cloud API Status (never exposes secrets)
+  api.get('/whatsapp/status', (req, res) => {
+    const configured = Boolean(
+      process.env.WHATSAPP_PHONE_NUMBER_ID?.trim() &&
+      process.env.WHATSAPP_ACCESS_TOKEN?.trim()
+    );
+    res.json({ configured });
+  });
+
+  // Send DRC Certificate PNG image directly via connected WhatsApp Business Cloud API (image only, no text caption)
+  api.post('/whatsapp/send-image', async (req, res) => {
+    const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+    const accessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+
+    if (!phoneNumberId || !accessToken) {
+      return res.status(503).json({
+        success: false,
+        configured: false,
+        message: 'Connected WhatsApp Business API is not configured on the server.'
+      });
+    }
+
+    const { phone, imageDataUrl, fileName } = req.body || {};
+    const rawDigits = String(phone || '').replace(/\D/g, '');
+    if (!rawDigits || rawDigits.length < 10 || rawDigits.length > 15) {
+      return res.status(400).json({
+        success: false,
+        configured: true,
+        message: 'Please enter a valid recipient mobile number with country code.'
+      });
+    }
+    const formattedPhone = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
+
+    if (typeof imageDataUrl !== 'string' || !imageDataUrl.startsWith('data:image/png;base64,')) {
+      return res.status(400).json({
+        success: false,
+        configured: true,
+        message: 'Invalid certificate image format. PNG required.'
+      });
+    }
+
+    const base64Data = imageDataUrl.slice('data:image/png;base64,'.length);
+    const pngBuffer = Buffer.from(base64Data, 'base64');
+    if (pngBuffer.length === 0 || pngBuffer.length > 5 * 1024 * 1024) {
+      return res.status(400).json({
+        success: false,
+        configured: true,
+        message: 'Certificate PNG size is out of allowed limits (max 5 MB).'
+      });
+    }
+
+    const safeFileName = typeof fileName === 'string' && /^[a-zA-Z0-9._-]+\.png$/.test(fileName)
+      ? fileName
+      : 'DRC-Certificate.png';
+
+    try {
+      // Step 1: Upload PNG binary to WhatsApp Cloud API media endpoint
+      const formData = new FormData();
+      formData.append('messaging_product', 'whatsapp');
+      formData.append('type', 'image/png');
+      formData.append('file', new Blob([pngBuffer], { type: 'image/png' }), safeFileName);
+
+      const uploadResp = await fetch(
+        `https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/media`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${accessToken}` },
+          body: formData,
+          signal: AbortSignal.timeout(15000)
+        }
+      );
+
+      const uploadJson: any = await uploadResp.json().catch(() => ({}));
+      if (!uploadResp.ok || !uploadJson?.id) {
+        return res.status(502).json({
+          success: false,
+          configured: true,
+          message: uploadJson?.error?.message || 'Failed to upload certificate image to WhatsApp.'
+        });
+      }
+
+      // Step 2: Send image-only message (NO text / NO caption)
+      const sendResp = await fetch(
+        `https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/messages`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            messaging_product: 'whatsapp',
+            recipient_type: 'individual',
+            to: formattedPhone,
+            type: 'image',
+            image: { id: String(uploadJson.id) }
+          }),
+          signal: AbortSignal.timeout(15000)
+        }
+      );
+
+      const sendJson: any = await sendResp.json().catch(() => ({}));
+      if (!sendResp.ok) {
+        return res.status(502).json({
+          success: false,
+          configured: true,
+          message: sendJson?.error?.message || 'Failed to send certificate image via WhatsApp.'
+        });
+      }
+
+      return res.json({
+        success: true,
+        configured: true,
+        mode: 'cloud_api',
+        to: formattedPhone,
+        messageId: sendJson?.messages?.[0]?.id
+      });
+    } catch {
+      return res.status(502).json({
+        success: false,
+        configured: true,
+        message: 'Could not reach WhatsApp servers. Please try again.'
+      });
+    }
+  });
+
   app.use('/api', api);
 
   // Development vs Production
